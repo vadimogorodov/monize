@@ -1,4 +1,5 @@
 import { categoryTypeIs } from "../categories/category-type.util";
+import { assetValueChangeExclusionSql } from "./asset-value-change-filter.util";
 import { investmentExclusionSql } from "./investment-filter.util";
 
 export enum IncomeExpenseSide {
@@ -26,10 +27,7 @@ export function incomeExpensePostingScope(t: string, s: string): string {
     AND (${t}.status IS NULL OR ${t}.status != 'VOID')
     AND ${t}.parent_transaction_id IS NULL
     AND ${s}.transfer_account_id IS NULL
-    AND NOT EXISTS (
-      SELECT 1 FROM accounts ax WHERE ax.user_id = ${t}.user_id
-        AND ax.asset_category_id = COALESCE(${s}.category_id, ${t}.category_id)
-    )`;
+    AND ${assetValueChangeExclusionSql(t, s)}`;
 }
 
 /** Evaluate on the joined split so only contributing lines are hydrated and summed. */
