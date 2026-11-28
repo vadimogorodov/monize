@@ -599,7 +599,7 @@ export interface ReportBulkPreview {
     date: string;
     amount: string;
     currency: string;
-    lines: { id: string; amount: string; category: string | null; memo: string | null; matches: boolean }[];
+    lines: { id: string; amount: string; label: string | null; memo: string | null; matches: boolean }[];
   }[];
 }
 

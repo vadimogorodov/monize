@@ -20,7 +20,7 @@ interface PreviewRow {
   splitId: string | null;
   splitAmount: string | null;
   memo: string | null;
-  category: string | null;
+  label: string | null;
   kind: string | null;
 }
 
@@ -35,7 +35,7 @@ export interface PreviewTransaction {
     id: string;
     amount: string;
     memo: string | null;
-    category: string | null;
+    label: string | null;
     matches: boolean;
   }[];
 }
@@ -71,11 +71,20 @@ export async function readReportBulkPreview(
         `SELECT t.id, a.name AS account, TO_CHAR(t.transaction_date, 'YYYY-MM-DD') AS date,
             t.payee_name AS payee, t.amount::text AS amount, t.currency_code AS currency,
             t.status, s.id AS "splitId", s.amount::text AS "splitAmount",
-            s.memo, c.name AS category, s.kind
+            s.memo, COALESCE(dest.name, security.symbol, c.name) AS label, s.kind,
+            t.account_id, s.transfer_account_id, s.linked_transaction_id, s.category_id,
+            leg.amount::text AS received, leg.currency_code AS "receivedCurrency",
+            investment.id AS "investmentId", investment.security_id, investment.quantity::text,
+            investment.action, investment.price::text
        FROM transactions t
        JOIN accounts a ON a.id = t.account_id
        LEFT JOIN transaction_splits s ON s.transaction_id = t.id
        LEFT JOIN categories c ON c.id = s.category_id
+       LEFT JOIN accounts dest ON dest.id = s.transfer_account_id AND dest.user_id = t.user_id
+       LEFT JOIN transactions leg ON leg.id = s.linked_transaction_id AND leg.user_id = t.user_id
+       LEFT JOIN investment_transactions investment ON investment.transaction_split_id = s.id
+            AND investment.user_id = t.user_id
+       LEFT JOIN securities security ON security.id = investment.security_id
       WHERE t.user_id = $1 AND t.id = ANY($2::uuid[])
       ORDER BY t.id, s.id`,
         [userId, ids],
@@ -100,7 +109,7 @@ export async function readReportBulkPreview(
       parent.lines.push({
         id: row.splitId,
         amount: row.splitAmount,
-        category: row.category,
+        label: row.label,
         memo: row.memo,
         matches: visibleLines.has(row.splitId),
       });

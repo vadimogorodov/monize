@@ -92,7 +92,7 @@ export function ReportBulkReview({ action, initialData, onClose, onConfirm }: Pr
               <h3 className="font-semibold">{[formatDate(parent.date), parent.account, parent.payee].filter(Boolean).join(' · ')}</h3>
               <p>{t('form.fields.totalAmount')} · {formatCurrencyPrecise(Number(parent.amount), parent.currency)} {parent.currency}</p>
               <ul>{parent.lines.map(line => <li key={line.id}>
-                {[t(line.matches ? 'bulk.review.match' : 'bulk.review.hidden'), line.category, line.memo,
+                {[t(line.matches ? 'bulk.review.match' : 'bulk.review.hidden'), line.label, line.memo,
                   formatCurrencyPrecise(Number(line.amount), parent.currency)].filter(Boolean).join(' · ')}
               </li>)}</ul>
               <Button variant="outline" size="sm" disabled={saving} onClick={() => exclude(parent.id)}>

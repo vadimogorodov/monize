@@ -8,8 +8,8 @@ vi.mock('@/lib/transactions', () => ({ transactionsApi: { previewReportBulk: vi.
 const read = vi.mocked(transactionsApi.previewReportBulk);
 const first = { count: 2, digest: 'first', partial: [{
   id: 'split', account: 'Checking', payee: 'Cafe', date: '2026-11-02', amount: '-3', currency: 'EUR',
-  lines: [{ id: 'one', amount: '5', category: null, memo: 'receipt', matches: true },
-    { id: 'two', amount: '-8', category: null, memo: 'purchase', matches: false }],
+  lines: [{ id: 'one', amount: '5', label: null, memo: 'receipt', matches: true },
+    { id: 'two', amount: '-8', label: null, memo: 'purchase', matches: false }],
 }] };
 beforeEach(() => read.mockReset());
 

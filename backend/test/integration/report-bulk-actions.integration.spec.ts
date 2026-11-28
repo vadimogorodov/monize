@@ -160,6 +160,43 @@ describe("Bulk actions from Income vs Expenses", () => {
     });
   });
 
+  it("identifies a hidden transfer destination before reversing balances in both accounts", async () => {
+    await withUserContext(userId, async () => {
+      const savings = await createTestAccount(db, userId, {
+        currencyCode: "EUR",
+        name: "Savings",
+      });
+      const split = await service.create(userId, {
+        accountId,
+        amount: -3,
+        currencyCode: "EUR",
+        transactionDate: "2026-11-02",
+        splits: [
+          { amount: 5, memo: "receipt" },
+          { amount: -8, transferAccountId: savings.id },
+        ],
+      });
+      const preview = await service.previewReportBulk(userId, "delete", income);
+      expect(preview.partial[0].id).toBe(split.id);
+      expect(preview.partial[0].lines.find((l) => !l.matches)).toMatchObject({
+        label: "Savings",
+      });
+      expect(await balance()).toBe(-3);
+      const savingsBalance = async () =>
+        Number(
+          (await db.getRepository(Account).findOneByOrFail({ id: savings.id }))
+            .currentBalance,
+        );
+      expect(await savingsBalance()).toBe(8);
+      await service.bulkDelete(userId, {
+        ...income,
+        previewDigest: preview.digest,
+      });
+      expect(await balance()).toBe(0);
+      expect(await savingsBalance()).toBe(0);
+    });
+  });
+
   it.each(["ids", "filter"] as const)(
     "preserves the clicked side and deselection (%s)",
     async (mode) => {
