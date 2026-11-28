@@ -5668,10 +5668,14 @@ export class TransactionsService {
     action: "delete" | "update",
     dto: BulkUpdateDto | BulkDeleteDto,
   ) {
-    return withScopedDb(this.dataSource, async (m) => {
-      const postings = await this.reportBulkPostings(m, userId, dto);
-      return readReportBulkPreview(m, userId, postings, action, dto);
-    });
+    return withScopedDb(
+      this.dataSource,
+      async (m) => {
+        const postings = await this.reportBulkPostings(m, userId, dto);
+        return readReportBulkPreview(m, userId, postings, action, dto);
+      },
+      "REPEATABLE READ",
+    );
   }
 
   private confirmedReportPostings(

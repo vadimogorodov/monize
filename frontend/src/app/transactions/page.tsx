@@ -1497,9 +1497,8 @@ function TransactionsContent() {
   );
 
   const selectionKey = JSON.stringify([selectionUserFilterKey, selection.buildSelectionPayload()]);
-  useEffect(() => {
-    if (reportReview && reportReview.selectionKey !== selectionKey) setReportReview(null);
-  }, [reportReview, selectionKey]);
+  // Drop the old confirmation as soon as its register selection changes.
+  if (reportReview && reportReview.selectionKey !== selectionKey) setReportReview(null);
 
   const executeBulkUpdate = async (data: BulkUpdateData) => {
     const result = await transactionsApi.bulkUpdate(data);

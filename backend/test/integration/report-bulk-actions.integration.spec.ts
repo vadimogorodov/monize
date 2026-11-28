@@ -123,17 +123,15 @@ describe("Bulk actions from Income vs Expenses", () => {
         );
       }
       for (const id of [attached.id, parent.id]) {
-        await db
-          .getRepository(TransactionAttachment)
-          .save({
-            userId,
-            transactionId: id,
-            filename: "receipt.txt",
-            contentType: "text/plain",
-            byteSize: 1,
-            sha256: "0".repeat(64),
-            storageKey: id,
-          });
+        await db.getRepository(TransactionAttachment).save({
+          userId,
+          transactionId: id,
+          filename: "receipt.txt",
+          contentType: "text/plain",
+          byteSize: 1,
+          sha256: "0".repeat(64),
+          storageKey: id,
+        });
       }
       const data = {
         ...income,
