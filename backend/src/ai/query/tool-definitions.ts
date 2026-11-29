@@ -69,7 +69,7 @@ export const FINANCIAL_TOOLS: AiToolDefinition[] = [
           type: "array",
           items: { type: "string" },
           description:
-            "Filter by account names. Use exact names from the user's account list.",
+            "Exact account names or IDs, including closed accounts. If a name matches several accounts, ask the user which ID to use.",
         },
         categoryNames: {
           type: "array",
@@ -290,7 +290,7 @@ export const FINANCIAL_TOOLS: AiToolDefinition[] = [
           type: "array",
           items: { type: "string" },
           description:
-            "Optional: filter to specific investment account names. Use exact names from the user's account list.",
+            "Exact account names or IDs, including closed accounts. If a name matches several accounts, ask the user which ID to use.",
         },
         symbols: {
           type: "array",
@@ -354,7 +354,7 @@ export const FINANCIAL_TOOLS: AiToolDefinition[] = [
           type: "array",
           items: { type: "string" },
           description:
-            "Optional: filter to specific investment account names. Use exact names from the user's account list.",
+            "Exact account names or IDs, including closed accounts. If a name matches several accounts, ask the user which ID to use.",
         },
         symbols: {
           type: "array",
@@ -404,7 +404,7 @@ export const FINANCIAL_TOOLS: AiToolDefinition[] = [
   {
     name: "get_budget_status",
     description:
-      "Get budget status for a specific period. Returns total budgeted vs actual spending, per-category breakdowns, spending velocity, safe daily spend, and health score. Use for questions like 'how am I doing on my budget?', 'which categories am I overspending in?', or 'how much can I still spend this month?'.",
+      "Get budget status for a specific period. Closed months return recordedAtClose amounts with unknown exchange-rate completeness. Current months return total budgeted vs actual spending, per-category breakdowns, spending velocity, safe daily spend, and health score. Use for questions like 'how am I doing on my budget?', 'which categories am I overspending in?', or 'how much can I still spend this month?'.",
     inputSchema: {
       type: "object",
       properties: {

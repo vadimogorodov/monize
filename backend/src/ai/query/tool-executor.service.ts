@@ -548,6 +548,7 @@ export class ToolExecutorService {
     const accountFilter = await this.accountsService.resolveAccountFilter(
       userId,
       accountNames,
+      "historical",
     );
     if (accountFilter.error) return this.toolError(accountFilter.error);
     const accountIds = accountFilter.accountIds;
@@ -2872,6 +2873,7 @@ export class ToolExecutorService {
     const accountFilter = await this.accountsService.resolveAccountFilter(
       userId,
       accountNames,
+      "historical",
     );
     if (accountFilter.error) return this.toolError(accountFilter.error);
     const accountIds = accountFilter.accountIds;
@@ -2939,6 +2941,7 @@ export class ToolExecutorService {
     const accountFilter = await this.accountsService.resolveAccountFilter(
       userId,
       accountNames,
+      "historical",
     );
     if (accountFilter.error) return this.toolError(accountFilter.error);
     const accountIds = accountFilter.accountIds;
@@ -3014,6 +3017,20 @@ export class ToolExecutorService {
           ? `Budget "${budgetName}" not found. Available budgets: ${data.availableBudgets.join(", ")}`
           : data.error,
         sources: [],
+      };
+    }
+
+    if ("recordedAtClose" in data) {
+      return {
+        data,
+        summary: `Budget "${data.budgetName}": recorded spending ${data.recordedAtClose.spent} ${data.currencyCode}. ${data.completenessNote} Total spending and percent used are unknown.`,
+        sources: [
+          {
+            type: "budget",
+            description: `Budget status for "${data.budgetName}"`,
+            dateRange: `${data.period.start} to ${data.period.end}`,
+          },
+        ],
       };
     }
 
